@@ -38,6 +38,20 @@
       "sha256": "0129170fe4e5ad553e8de7f58e40e19222f4c38668a47053b60b8db9afa0708b"
     },
     {
+      "id": "liderfilm",
+      "name": "LiderFilm",
+      "version": "1.0.0",
+      "lang": "tr",
+      "hosts": [
+        "liderfilmizle.nl",
+        "*.liderfilmizle.nl",
+        "liderfilmizle.com",
+        "*.liderfilmizle.com"
+      ],
+      "file": "packs/liderfilm.json",
+      "sha256": "008454cf968287ecd61f7666bfb61242877954dd86961a7844f4d0ad11f5726c"
+    },
+    {
       "id": "tranimeizle",
       "name": "TR Anime İzle",
       "version": "1.0.0",

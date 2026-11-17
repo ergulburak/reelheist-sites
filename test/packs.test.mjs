@@ -14,15 +14,17 @@ const repoDir = path.resolve(__dirname, '..');
 const dizipal = JSON.parse(fs.readFileSync(path.join(repoDir, 'packs', 'dizipal.json'), 'utf8'));
 const hdfilm = JSON.parse(fs.readFileSync(path.join(repoDir, 'packs', 'hdfilmcehennemi.json'), 'utf8'));
 const tranime = JSON.parse(fs.readFileSync(path.join(repoDir, 'packs', 'tranimeizle.json'), 'utf8'));
+const liderfilm = JSON.parse(fs.readFileSync(path.join(repoDir, 'packs', 'liderfilm.json'), 'utf8'));
 
 test('all packs pass schema validation and signature verification', async () => {
   assert.strictEqual(validatePack(dizipal).ok, true);
   assert.strictEqual(validatePack(hdfilm).ok, true);
   assert.deepStrictEqual(validatePack(tranime).errors, []);
+  assert.deepStrictEqual(validatePack(liderfilm).errors, []);
 
   const repo = JSON.parse(fs.readFileSync(path.join(repoDir, 'repo.json'), 'utf8'));
   const index = JSON.parse(fs.readFileSync(path.join(repoDir, 'index.json'), 'utf8'));
-  assert.strictEqual(index.packs.length, 3);
+  assert.strictEqual(index.packs.length, 4);
 
   for (const entry of index.packs) {
     const raw = new Uint8Array(fs.readFileSync(path.join(repoDir, entry.file)));
@@ -150,4 +152,67 @@ test('tranimeizle: series page and its episodes share one key; a bot-trap link i
     { href: 'https://www.tranimeizle.live/anime/Ranma-2024-2-sezon-izle-1', text: '2. Sezon' },
   ], tranime);
   assert.deepStrictEqual(eps.map(e => `${e.season}x${e.episode}`), ['1x1', '1x12', '2x1']);
+});
+
+// LiderFilm (liderfilmizle.nl), seen on 2026-11-17. Server-rendered pages.
+// Episode: /dizi/nip-tuck/sezon-1/bolum-1. Series page: /dizi/nip-tuck. Film: /tron-ares.
+// Titles: "Nip/Tuck 1. Sezon 1. Bölüm İzle | LİDERFİLM" (episode),
+// "Nip/Tuck İzle – Tüm Sezon ve Bölümler | LİDERFİLM" (series), "TRON: Ares İzle (2025) | LİDERFİLM" (film).
+
+test('liderfilm hosts', () => {
+  for (const h of ['liderfilmizle.nl', 'www.liderfilmizle.nl', 'liderfilmizle.com']) {
+    assert.ok(liderfilm.hosts.some(p => matchHost(p, h)), h);
+  }
+  assert.ok(!liderfilm.hosts.some(p => matchHost(p, 'liderfilmizle.nl.evil.example')));
+});
+
+test('liderfilm episode page parsing', () => {
+  const r = parsePage({
+    url: 'https://liderfilmizle.nl/dizi/nip-tuck/sezon-1/bolum-1',
+    title: 'Nip/Tuck 1. Sezon 1. Bölüm İzle | LİDERFİLM',
+    ogTitle: 'Nip/Tuck 1. Sezon 1. Bölüm İzle | LİDERFİLM',
+    h1: 'Nip/Tuck 1. Sezon 1. Bölüm',
+  }, liderfilm);
+  assert.deepStrictEqual(r, { kind: 'episode', name: 'Nip/Tuck', season: 1, episode: 1, year: null });
+
+  const noTitle = parsePage({ url: 'https://liderfilmizle.nl/dizi/nip-tuck/sezon-6/bolum-19', title: '' }, liderfilm);
+  assert.deepStrictEqual(noTitle, { kind: 'episode', name: 'Nip Tuck', season: 6, episode: 19, year: null });
+});
+
+test('liderfilm series and film pages are not episodes', () => {
+  const series = parsePage({
+    url: 'https://liderfilmizle.nl/dizi/nip-tuck',
+    title: 'Nip/Tuck İzle – Tüm Sezon ve Bölümler | LİDERFİLM',
+    ogTitle: 'Nip/Tuck İzle – Tüm Sezon ve Bölümler | LİDERFİLM',
+    h1: 'Nip/Tuck',
+  }, liderfilm);
+  assert.strictEqual(series.kind, 'movie');
+  assert.strictEqual(series.name, 'Nip/Tuck');
+
+  const film = parsePage({
+    url: 'https://liderfilmizle.nl/tron-ares',
+    title: 'TRON: Ares İzle (2025) | LİDERFİLM',
+    ogTitle: 'TRON: Ares İzle (2025) | LİDERFİLM',
+    h1: 'TRON: Ares',
+  }, liderfilm);
+  assert.deepStrictEqual(film, { kind: 'movie', name: 'TRON: Ares', season: null, episode: null, year: 2025 });
+});
+
+test('liderfilm: series and episode pages share one key; collectEpisodes keeps only this series', () => {
+  const page = 'https://liderfilmizle.nl/dizi/nip-tuck/sezon-1/bolum-1';
+  const key = seriesKey(page, liderfilm);
+  assert.strictEqual(key, 'liderfilmizle.nl/nip-tuck');
+  assert.strictEqual(seriesKey('https://liderfilmizle.nl/dizi/nip-tuck', liderfilm), key);
+  assert.notStrictEqual(seriesKey('https://liderfilmizle.nl/dizi/nip-tuck-2/sezon-1/bolum-1', liderfilm), key);
+
+  const eps = collectEpisodes(page, [
+    { href: 'https://liderfilmizle.nl/dizi/nip-tuck/sezon-1/bolum-1', text: '1. Bölüm' },
+    { href: 'https://liderfilmizle.nl/dizi/nip-tuck/sezon-1/bolum-13', text: '13. Bölüm' },
+    { href: 'https://liderfilmizle.nl/dizi/nip-tuck/sezon-2/bolum-1', text: '2. Sezon' },
+    { href: 'https://liderfilmizle.nl/dizi/nip-tuck', text: 'Dizi' },
+    { href: 'https://liderfilmizle.nl/dizi/dexter/sezon-1/bolum-2', text: 'other series' },
+    { href: 'https://liderfilmizle.nl/tron-ares', text: 'film' },
+    { href: 'https://liderfilmizle.nl/yil/2003', text: '2003' },
+  ], liderfilm);
+  assert.deepStrictEqual(eps.map(e => `${e.season}x${e.episode}`), ['1x1', '1x13', '2x1']);
 });

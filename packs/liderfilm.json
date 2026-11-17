@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "id": "liderfilm",
+  "name": "LiderFilm",
+  "version": "1.0.0",
+  "lang": "tr",
+  "hosts": [
+    "liderfilmizle.nl",
+    "*.liderfilmizle.nl",
+    "liderfilmizle.com",
+    "*.liderfilmizle.com"
+  ],
+  "title": {
+    "strip": [
+      "\\s*[–—-]\\s*tüm sezon ve bölümler.*$"
+    ],
+    "episodeUrl": [
+      "^/dizi/[^/]+/sezon-(?<season>\\d{1,2})/bolum-(?<episode>\\d{1,4})/?$"
+    ],
+    "slugUrl": "^/dizi/(?<slug>[^/]+)"
+  },
+  "episodes": {
+    "linkUrl": [
+      "^/dizi/[^/]+/sezon-(?<season>\\d{1,2})/bolum-(?<episode>\\d{1,4})/?$"
+    ]
+  },
+  "player": {
+    "lazySrcAttrs": [
+      "data-src",
+      "data-lazy-src"
+    ],
+    "playSelectors": [
+      "#watchContent .video-cover",
+      "#custom_preroll_playbtn",
+      "#custom_preroll_skip",
+      "#playBtn",
+      ".jw-display-icon-container",
+      ".vjs-big-play-button"
+    ],
+    "frameFetch": true
+  },
+  "block": [
+    { "urlFilter": "disable-devtool", "action": "stub" },
+    { "urlFilter": "devtools-detect", "action": "stub" },
+    { "urlFilter": "devtools-console-detect", "action": "stub" },
+    { "urlFilter": "devtools-detector", "action": "stub" }
+  ]
+}

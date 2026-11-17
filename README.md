@@ -1,10 +1,11 @@
 # ReelHeist Örnek Site Paket Deposu (`reelheist-sites`)
 
-Bu klasör, ReelHeist eklentisinin **Site Depoları** bölümüne eklenebilen örnek bir imzalı site paket deposudur. İçerisinde üç site paketi yer alır:
+Bu klasör, ReelHeist eklentisinin **Site Depoları** bölümüne eklenebilen örnek bir imzalı site paket deposudur. İçerisinde dört site paketi yer alır:
 
 - [`packs/dizipal.json`](packs/dizipal.json) — Dizipal (`dizipal*.com`) başlık/sezon/bölüm ayrıştırma, oynatıcı tetikleme ve DevTools koruma kuralları
 - [`packs/hdfilmcehennemi.json`](packs/hdfilmcehennemi.json) — HDFilmCehennemi (`hdfilmcehennemi.nl`, `.com`, `.mobi` vb.) film/dizi ayrıştırma, `data-src` oynatıcı tetikleme ve DevTools koruma kuralları
 - [`packs/tranimeizle.json`](packs/tranimeizle.json) — TR Anime İzle (`tranimeizle.live`, `.io`, `.net` vb.) anime/bölüm ayrıştırma, kaynak listesinden oynatıcı tetikleme ve DevTools koruma kuralları. Site notları için aşağıya bakın.
+- [`packs/liderfilm.json`](packs/liderfilm.json) — LiderFilm (`liderfilmizle.nl`, `.com`) dizi/bölüm ve film ayrıştırma, kapak görseliyle oynatıcı tetikleme, iki ön reklamı geçme ve DevTools koruma kuralları. Site notları için aşağıya bakın.
 
 ## Klasör Yapısı
 
@@ -20,7 +21,9 @@ reelheist-sites/
 │   ├── hdfilmcehennemi.json      # HDFilmCehennemi site paketi
 │   ├── hdfilmcehennemi.json.sig  # Ed25519 imzası (otomatik üretilir)
 │   ├── tranimeizle.json          # TR Anime İzle site paketi
-│   └── tranimeizle.json.sig      # Ed25519 imzası (otomatik üretilir)
+│   ├── tranimeizle.json.sig      # Ed25519 imzası (otomatik üretilir)
+│   ├── liderfilm.json            # LiderFilm site paketi
+│   └── liderfilm.json.sig        # Ed25519 imzası (otomatik üretilir)
 └── test/
     └── packs.test.mjs            # Paket doğrulama ve ayrıştırma testleri
 ```
@@ -35,6 +38,14 @@ reelheist-sites/
 - **Yetişkin içerik uyarısı:** Bazı dizi sayfaları "Sayfaya devam et / Sayfadan çık" pencereli bir yaş onayı gösterir. Onay, `age_verified` çerezine 365 gün yazılır. Paket bu onayı **otomatik vermez**; pencereyi kendiniz bir kez onaylayın. Pencere açıkken sayfa yine de bölüm listesini içerir, takip ve sezon bulma bundan etkilenmez.
 - **Oynatıcı:** Bölüm sayfası kaynak listesini (`#sourceList`) sayfa yüklendikten sonra çeker; oynatıcı ancak bir kaynağa tıklanınca gelir. Paket, hiçbir kaynak seçili değilken listenin ilk kaynağına tıklar ve JWPlayer'ın oynat düğmesine basar. Sitenin kendi oynatıcısı (`AitrVip`) HLS (`.m3u8`) akışı verir.
 - **Gizli tuzak bağlantı:** Dizi sayfasında `/icerik-denetim-...-1-bolum-izle` gibi gizli bir bot tuzağı bağlantısı bulunur. Paketin dizi anahtarı eşleşmesi bu bağlantıyı bölüm listesine almaz; eklenti bu adrese gitmez.
+
+### LiderFilm (`liderfilm`)
+
+- **Adres yapısı:** Bölüm sayfası `/dizi/<ad>/sezon-<sezon>/bolum-<bölüm>` (ör. `/dizi/nip-tuck/sezon-1/bolum-1`), dizi sayfası `/dizi/<ad>`, film sayfası `/<ad>` (ör. `/tron-ares`).
+- **Bölüm listesi:** Bölüm sayfası kendi sezonunun bütün bölümlerini ve diğer sezonların ilk bölümlerini içerir. Dizi sayfası yalnızca ilk sezonun bölümlerini içerir. Sezon indirme ve takip için o sezonun bir bölüm sayfasını kullanın. Takip, aynı sezona eklenen yeni bölümleri bulur.
+- **Dizi oynatıcısı:** Kapak görseline (`#videoCover`) basılınca `play.liderfilm.cc/embed-...` çerçevesi, onun içinde de asıl oynatıcı çerçevesi (ör. `x.ag2m5.cfd`) yüklenir. Asıl oynatıcı önce iki ön reklam (MP4) gösterir. Paket reklamın oynat düğmesine (`#custom_preroll_playbtn`) ve 3 saniye sonra çıkan "Reklamı Geç" düğmesine (`#custom_preroll_skip`) basar. İki reklamdan sonra Playerjs HLS (`.m3u8`) akışını yükler. Reklam dosyaları kaynak listesinde kısa video olarak görünür; ReelHeist en uzun akışı seçer.
+- **Film oynatıcısı:** Kapak görseline basılınca `play.liderfilm.cc/vod/...` çerçevesi (JW Player) yüklenir ve reklamsız HLS akışı verir. Sunucu, ana çalma listesinin her okunuşunda alt listelere yeni adres yazar. Alt listeleri kaynak listesinden gizleyen düzeltme 0.4.3 sonrasındaki eklenti sürümlerindedir.
+- **Eklenti sürümü:** Sezon indirme (çözücü penceresi) için 0.4.3 sonrasındaki bir eklenti sürümü gerekir. Eski sürümler bölüm listesindeki oynat simgelerine basar ve sayfa başka bir bölüme gider.
 
 ## Paketleri Güncelleme ve İmzalama
 
