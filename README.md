@@ -1,11 +1,12 @@
 # ReelHeist Örnek Site Paket Deposu (`reelheist-sites`)
 
-Bu klasör, ReelHeist eklentisinin **Site Depoları** bölümüne eklenebilen örnek bir imzalı site paket deposudur. İçerisinde dört site paketi yer alır:
+Bu klasör, ReelHeist eklentisinin **Site Depoları** bölümüne eklenebilen örnek bir imzalı site paket deposudur. İçerisinde beş site paketi yer alır:
 
 - [`packs/dizipal.json`](packs/dizipal.json) — Dizipal (`dizipal*.com`) başlık/sezon/bölüm ayrıştırma, oynatıcı tetikleme ve DevTools koruma kuralları
 - [`packs/hdfilmcehennemi.json`](packs/hdfilmcehennemi.json) — HDFilmCehennemi (`hdfilmcehennemi.nl`, `.com`, `.mobi` vb.) film/dizi ayrıştırma, `data-src` oynatıcı tetikleme ve DevTools koruma kuralları
 - [`packs/tranimeizle.json`](packs/tranimeizle.json) — TR Anime İzle (`tranimeizle.live`, `.io`, `.net` vb.) anime/bölüm ayrıştırma, kaynak listesinden oynatıcı tetikleme ve DevTools koruma kuralları. Site notları için aşağıya bakın.
-- [`packs/liderfilm.json`](packs/liderfilm.json) — LiderFilm (`liderfilmizle.nl`, `.com`) dizi/bölüm ve film ayrıştırma, kapak görseliyle oynatıcı tetikleme, iki ön reklamı geçme ve DevTools koruma kuralları. Site notları için aşağıya bakın.
+- [`packs/dizilla.json`](packs/dizilla.json) — Dizilla (`dizilla.la`, `.com`, `.club` vb.) dizi/sezon/bölüm ayrıştırma, "Bölümü başlat" düğmesiyle oynatıcı tetikleme ve DevTools koruma kuralları. Site notları için aşağıya bakın.
+- [`packs/liderfilm.json`](packs/liderfilm.json) — LiderFilm (`liderfilmizle.vip`, `.nl`, `.com`) dizi/bölüm ve film ayrıştırma, kapak görseliyle oynatıcı tetikleme, iki ön reklamı geçme ve DevTools koruma kuralları. Site notları için aşağıya bakın.
 
 ## Klasör Yapısı
 
@@ -22,6 +23,8 @@ reelheist-sites/
 │   ├── hdfilmcehennemi.json.sig  # Ed25519 imzası (otomatik üretilir)
 │   ├── tranimeizle.json          # TR Anime İzle site paketi
 │   ├── tranimeizle.json.sig      # Ed25519 imzası (otomatik üretilir)
+│   ├── dizilla.json              # Dizilla site paketi
+│   ├── dizilla.json.sig          # Ed25519 imzası (otomatik üretilir)
 │   ├── liderfilm.json            # LiderFilm site paketi
 │   └── liderfilm.json.sig        # Ed25519 imzası (otomatik üretilir)
 └── test/
@@ -39,9 +42,17 @@ reelheist-sites/
 - **Oynatıcı:** Bölüm sayfası kaynak listesini (`#sourceList`) sayfa yüklendikten sonra çeker; oynatıcı ancak bir kaynağa tıklanınca gelir. Paket, hiçbir kaynak seçili değilken listenin ilk kaynağına tıklar ve JWPlayer'ın oynat düğmesine basar. Sitenin kendi oynatıcısı (`AitrVip`) HLS (`.m3u8`) akışı verir.
 - **Gizli tuzak bağlantı:** Dizi sayfasında `/icerik-denetim-...-1-bolum-izle` gibi gizli bir bot tuzağı bağlantısı bulunur. Paketin dizi anahtarı eşleşmesi bu bağlantıyı bölüm listesine almaz; eklenti bu adrese gitmez.
 
+### Dizilla (`dizilla`)
+
+- **Adres yapısı:** Bölüm sayfası `/<ad>-<sezon>-sezon-<bölüm>-bolum` (ör. `/mobland-2-sezon-9-bolum`). Bazı adreslerin sonunda bir ek bulunur: `/breaking-bad-1-sezon-1-bolum-c02`. Sezon sayfası `/<ad>-<sezon>-sezon` (ör. `/mobland-1-sezon`), dizi sayfası `/dizi/<ad>` (ör. `/dizi/mobland`, `/dizi/from-c03`). Paket `-cNN` eklerini dizi adından çıkarır.
+- **Sezon indirme ve takip için bölüm sayfasını veya sezon sayfasını kullanın.** Bu iki sayfa, sezonun bütün bölüm bağlantılarını sayfa açılınca içerir. Dizi sayfası bölüm listesini yalnızca "Bölümler" sekmesine tıklayınca ve yalnızca seçili sezon için gösterir. Ayrıca dizilerin yaklaşık %3'ünde dizi sayfasının adı bölüm adresleriyle eşleşmez (ör. `/dizi/breaking-bad-2` ile `/breaking-bad-1-sezon-1-bolum-c02`). Bu dizilerde dizi sayfası bölüm bulmaz.
+- **Takip sınırı:** Bölüm ve sezon sayfaları yalnızca kendi sezonlarının bölümlerini gösterir. Bu yüzden takip, aynı sezona eklenen yeni bölümleri bulur; yeni bir sezonu bulmaz.
+- **Oynatıcı:** Bölüm sayfası, "Bölümü başlat" (`button.pvhit`) düğmesine basılınca `four.pichive.online/iframe.php?v=...` çerçevesini yükler. Paket bu düğmeye basar. Site sayfaları Next.js ile pushState kullanarak değişir.
+- **Ağ engeli:** `pichive.online` sunucusu bazı ev internet bağlantılarının IP adreslerini Cloudflare ile engeller ("Sorry, you have been blocked"). Bu durumda video tarayıcıda da oynamaz ve ReelHeist akışı yakalayamaz. Başka bir ağ (ör. mobil veri) kullanın.
+
 ### LiderFilm (`liderfilm`)
 
-- **Adres yapısı:** Bölüm sayfası `/dizi/<ad>/sezon-<sezon>/bolum-<bölüm>` (ör. `/dizi/nip-tuck/sezon-1/bolum-1`), dizi sayfası `/dizi/<ad>`, film sayfası `/<ad>` (ör. `/tron-ares`).
+- **Adres yapısı:** Bölüm sayfası `/dizi/<ad>/sezon-<sezon>/bolum-<bölüm>` (ör. `/dizi/nip-tuck/sezon-1/bolum-1`), dizi sayfası `/dizi/<ad>`, film sayfası `/<ad>` (ör. `/tron-ares`). Site Aralık 2026'da `liderfilmizle.vip` adresine taşındı; paketin 1.0.1 sürümü bu adresi tanır.
 - **Bölüm listesi:** Bölüm sayfası kendi sezonunun bütün bölümlerini ve diğer sezonların ilk bölümlerini içerir. Dizi sayfası yalnızca ilk sezonun bölümlerini içerir. Sezon indirme ve takip için o sezonun bir bölüm sayfasını kullanın. Takip, aynı sezona eklenen yeni bölümleri bulur.
 - **Dizi oynatıcısı:** Kapak görseline (`#videoCover`) basılınca `play.liderfilm.cc/embed-...` çerçevesi, onun içinde de asıl oynatıcı çerçevesi (ör. `x.ag2m5.cfd`) yüklenir. Asıl oynatıcı önce iki ön reklam (MP4) gösterir. Paket reklamın oynat düğmesine (`#custom_preroll_playbtn`) ve 3 saniye sonra çıkan "Reklamı Geç" düğmesine (`#custom_preroll_skip`) basar. İki reklamdan sonra Playerjs HLS (`.m3u8`) akışını yükler. Reklam dosyaları kaynak listesinde kısa video olarak görünür; ReelHeist en uzun akışı seçer.
 - **Film oynatıcısı:** Kapak görseline basılınca `play.liderfilm.cc/vod/...` çerçevesi (JW Player) yüklenir ve reklamsız HLS akışı verir. Sunucu, ana çalma listesinin her okunuşunda alt listelere yeni adres yazar. Alt listeleri kaynak listesinden gizleyen düzeltme 0.4.3 sonrasındaki eklenti sürümlerindedir.

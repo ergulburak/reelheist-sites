@@ -2,6 +2,29 @@
   "schema": 1,
   "packs": [
     {
+      "id": "dizilla",
+      "name": "Dizilla",
+      "version": "1.0.0",
+      "lang": "tr",
+      "hosts": [
+        "dizilla.la",
+        "*.dizilla.la",
+        "dizilla.com",
+        "*.dizilla.com",
+        "dizilla*.com",
+        "dizilla.club",
+        "*.dizilla.club",
+        "dizilla.net",
+        "*.dizilla.net",
+        "dizilla.to",
+        "*.dizilla.to",
+        "dizilla.tv",
+        "*.dizilla.tv"
+      ],
+      "file": "packs/dizilla.json",
+      "sha256": "7b21f924182fc7364ed2629eccb2dee85e08ae8e9566fa54759c30d69b6873fc"
+    },
+    {
       "id": "dizipal",
       "name": "Dizipal",
       "version": "1.0.0",
@@ -40,16 +63,18 @@
     {
       "id": "liderfilm",
       "name": "LiderFilm",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "lang": "tr",
       "hosts": [
+        "liderfilmizle.vip",
+        "*.liderfilmizle.vip",
         "liderfilmizle.nl",
         "*.liderfilmizle.nl",
         "liderfilmizle.com",
         "*.liderfilmizle.com"
       ],
       "file": "packs/liderfilm.json",
-      "sha256": "008454cf968287ecd61f7666bfb61242877954dd86961a7844f4d0ad11f5726c"
+      "sha256": "72cf449f666437c3c26244de3b8165265f68bc16d0fdd78cefa93df3a1d115f4"
     },
     {
       "id": "tranimeizle",

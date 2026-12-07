@@ -14,17 +14,19 @@ const repoDir = path.resolve(__dirname, '..');
 const dizipal = JSON.parse(fs.readFileSync(path.join(repoDir, 'packs', 'dizipal.json'), 'utf8'));
 const hdfilm = JSON.parse(fs.readFileSync(path.join(repoDir, 'packs', 'hdfilmcehennemi.json'), 'utf8'));
 const tranime = JSON.parse(fs.readFileSync(path.join(repoDir, 'packs', 'tranimeizle.json'), 'utf8'));
+const dizilla = JSON.parse(fs.readFileSync(path.join(repoDir, 'packs', 'dizilla.json'), 'utf8'));
 const liderfilm = JSON.parse(fs.readFileSync(path.join(repoDir, 'packs', 'liderfilm.json'), 'utf8'));
 
 test('all packs pass schema validation and signature verification', async () => {
   assert.strictEqual(validatePack(dizipal).ok, true);
   assert.strictEqual(validatePack(hdfilm).ok, true);
   assert.deepStrictEqual(validatePack(tranime).errors, []);
+  assert.deepStrictEqual(validatePack(dizilla).errors, []);
   assert.deepStrictEqual(validatePack(liderfilm).errors, []);
 
   const repo = JSON.parse(fs.readFileSync(path.join(repoDir, 'repo.json'), 'utf8'));
   const index = JSON.parse(fs.readFileSync(path.join(repoDir, 'index.json'), 'utf8'));
-  assert.strictEqual(index.packs.length, 4);
+  assert.strictEqual(index.packs.length, 5);
 
   for (const entry of index.packs) {
     const raw = new Uint8Array(fs.readFileSync(path.join(repoDir, entry.file)));
@@ -154,16 +156,98 @@ test('tranimeizle: series page and its episodes share one key; a bot-trap link i
   assert.deepStrictEqual(eps.map(e => `${e.season}x${e.episode}`), ['1x1', '1x12', '2x1']);
 });
 
+// Dizilla (dizilla.la), seen on 2026-11-17. Next.js site; pages change with pushState.
+// Episode: /mobland-2-sezon-9-bolum, some with a suffix: /breaking-bad-1-sezon-1-bolum-c02.
+// Season page: /mobland-1-sezon (all episodes of the season). Series page: /dizi/mobland, or
+// /dizi/from-c03 with a "-cNN" suffix. Titles:
+// "MobLand 2.Sezon 9.Bölüm Türkçe Dublaj izle, Altyazılı izle - Dizilla" (episode),
+// "MobLand 1. Sezon İzle - Dizilla" (season), "MobLand izle | Türkçe Dublaj & Altyazılı izle" (series).
+
+test('dizilla hosts', () => {
+  for (const h of ['dizilla.la', 'www.dizilla.la', 'dizilla.club', 'dizilla40.com', 'dizilla.com']) {
+    assert.ok(dizilla.hosts.some(p => matchHost(p, h)), h);
+  }
+  assert.ok(!dizilla.hosts.some(p => matchHost(p, 'dizilla.la.evil.example')));
+});
+
+test('dizilla episode page parsing', () => {
+  const r = parsePage({
+    url: 'https://dizilla.la/mobland-2-sezon-9-bolum',
+    title: 'MobLand 2.Sezon 9.Bölüm Türkçe Dublaj izle, Altyazılı izle - Dizilla',
+    ogTitle: 'MobLand 2.Sezon 9.Bölüm Türkçe Dublaj izle, Altyazılı izle - Dizilla',
+    h1: 'MobLand 2. Sezon 9. Bölüm',
+  }, dizilla);
+  assert.deepStrictEqual(r, { kind: 'episode', name: 'MobLand', season: 2, episode: 9, year: null });
+
+  const suffix = parsePage({ url: 'https://dizilla.la/breaking-bad-1-sezon-12-bolum-c02', title: '' }, dizilla);
+  assert.deepStrictEqual(suffix, { kind: 'episode', name: 'Breaking Bad', season: 1, episode: 12, year: null });
+
+  const numbers = parsePage({ url: 'https://dizilla.la/9-1-1-9-sezon-1-bolum', title: '' }, dizilla);
+  assert.deepStrictEqual(numbers, { kind: 'episode', name: '9 1 1', season: 9, episode: 1, year: null });
+});
+
+test('dizilla series and season pages are not episodes and keep the series name', () => {
+  const series = parsePage({
+    url: 'https://dizilla.la/dizi/mobland',
+    title: 'MobLand izle | Türkçe Dublaj & Altyazılı izle',
+    ogTitle: 'MobLand izle | Türkçe Dublaj & Altyazılı izle',
+    h1: 'MobLand',
+  }, dizilla);
+  assert.strictEqual(series.kind, 'movie');
+  assert.strictEqual(series.name, 'MobLand');
+
+  const season = parsePage({ url: 'https://dizilla.la/mobland-1-sezon', title: 'MobLand 1. Sezon İzle - Dizilla' }, dizilla);
+  assert.strictEqual(season.kind, 'movie');
+  assert.strictEqual(season.name, 'MobLand');
+});
+
+test('dizilla: series, season and episode pages share one key', () => {
+  const key = seriesKey('https://dizilla.la/dizi/mobland', dizilla);
+  assert.strictEqual(key, 'dizilla.la/mobland');
+  assert.strictEqual(seriesKey('https://dizilla.la/mobland-1-sezon', dizilla), key);
+  assert.strictEqual(seriesKey('https://dizilla.la/mobland-2-sezon-9-bolum', dizilla), key);
+  // A "-cNN" suffix on the series page and on the episodes is not part of the name.
+  assert.strictEqual(seriesKey('https://dizilla.la/dizi/from-c03', dizilla), 'dizilla.la/from');
+  assert.strictEqual(seriesKey('https://dizilla.la/from-1-sezon-1-bolum-c10', dizilla), 'dizilla.la/from');
+  assert.strictEqual(seriesKey('https://dizilla.la/breaking-bad-1-sezon-c01', dizilla), 'dizilla.la/breaking-bad');
+  // Numbers at the end of a name stay: "9-1-1" is not "9-1".
+  assert.strictEqual(seriesKey('https://dizilla.la/dizi/9-1-1', dizilla), 'dizilla.la/9-1-1');
+  assert.strictEqual(seriesKey('https://dizilla.la/9-1-1-9-sezon-1-bolum', dizilla), 'dizilla.la/9-1-1');
+  assert.notStrictEqual(seriesKey('https://dizilla.la/9-1-1-lone-star-1-sezon-1-bolum', dizilla), 'dizilla.la/9-1-1');
+});
+
+test('dizilla collectEpisodes on an episode page keeps only this series', () => {
+  const page = 'https://dizilla.la/mobland-2-sezon-9-bolum';
+  const eps = collectEpisodes(page, [
+    { href: 'https://dizilla.la/mobland-2-sezon-1-bolum', text: 'S2 B1' },
+    { href: 'https://dizilla.la/mobland-2-sezon-9-bolum', text: 'S2 B9' },
+    { href: 'https://dizilla.la/mobland-2-sezon-8-bolum', text: 'S2 B8' },
+    { href: 'https://dizilla.la/mobland-1-sezon', text: '1. Sezon' },
+    { href: 'https://dizilla.la/dizi/mobland', text: 'Dizi sayfası' },
+    { href: 'https://dizilla.la/fbi-9-sezon-7-bolum', text: 'other series' },
+    { href: 'https://dizilla.la/tum-bolumler', text: 'Tüm bölümler' },
+  ], dizilla);
+  assert.deepStrictEqual(eps.map(e => `${e.season}x${e.episode}`), ['2x1', '2x8', '2x9']);
+
+  const season = collectEpisodes('https://dizilla.la/breaking-bad-1-sezon-c01', [
+    { href: 'https://dizilla.la/breaking-bad-1-sezon-1-bolum-c02', text: '1' },
+    { href: 'https://dizilla.la/breaking-bad-1-sezon-2-bolum-c02', text: '2' },
+  ], dizilla);
+  assert.deepStrictEqual(season.map(e => `${e.season}x${e.episode}`), ['1x1', '1x2']);
+});
+
 // LiderFilm (liderfilmizle.nl), seen on 2026-11-17. Server-rendered pages.
+// The site moved to liderfilmizle.vip (seen on 2026-12-07); the pages did not change.
 // Episode: /dizi/nip-tuck/sezon-1/bolum-1. Series page: /dizi/nip-tuck. Film: /tron-ares.
 // Titles: "Nip/Tuck 1. Sezon 1. Bölüm İzle | LİDERFİLM" (episode),
 // "Nip/Tuck İzle – Tüm Sezon ve Bölümler | LİDERFİLM" (series), "TRON: Ares İzle (2025) | LİDERFİLM" (film).
 
 test('liderfilm hosts', () => {
-  for (const h of ['liderfilmizle.nl', 'www.liderfilmizle.nl', 'liderfilmizle.com']) {
+  for (const h of ['liderfilmizle.vip', 'www.liderfilmizle.vip', 'liderfilmizle.nl', 'www.liderfilmizle.nl', 'liderfilmizle.com']) {
     assert.ok(liderfilm.hosts.some(p => matchHost(p, h)), h);
   }
   assert.ok(!liderfilm.hosts.some(p => matchHost(p, 'liderfilmizle.nl.evil.example')));
+  assert.ok(!liderfilm.hosts.some(p => matchHost(p, 'liderfilmizle.vip.evil.example')));
 });
 
 test('liderfilm episode page parsing', () => {
@@ -177,6 +261,15 @@ test('liderfilm episode page parsing', () => {
 
   const noTitle = parsePage({ url: 'https://liderfilmizle.nl/dizi/nip-tuck/sezon-6/bolum-19', title: '' }, liderfilm);
   assert.deepStrictEqual(noTitle, { kind: 'episode', name: 'Nip Tuck', season: 6, episode: 19, year: null });
+
+  const vip = parsePage({
+    url: 'https://liderfilmizle.vip/dizi/nip-tuck/sezon-5/bolum-1',
+    title: 'Nip/Tuck 5. Sezon 1. Bölüm İzle | LİDERFİLM',
+    ogTitle: 'Nip/Tuck 5. Sezon 1. Bölüm İzle | LİDERFİLM',
+    h1: 'Nip/Tuck 5. Sezon 1. Bölüm',
+  }, liderfilm);
+  assert.deepStrictEqual(vip, { kind: 'episode', name: 'Nip/Tuck', season: 5, episode: 1, year: null });
+  assert.strictEqual(seriesKey('https://liderfilmizle.vip/dizi/nip-tuck/sezon-5/bolum-1', liderfilm), 'liderfilmizle.vip/nip-tuck');
 });
 
 test('liderfilm series and film pages are not episodes', () => {

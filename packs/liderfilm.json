@@ -2,9 +2,11 @@
   "schema": 1,
   "id": "liderfilm",
   "name": "LiderFilm",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "lang": "tr",
   "hosts": [
+    "liderfilmizle.vip",
+    "*.liderfilmizle.vip",
     "liderfilmizle.nl",
     "*.liderfilmizle.nl",
     "liderfilmizle.com",

@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "id": "dizilla",
+  "name": "Dizilla",
+  "version": "1.0.0",
+  "lang": "tr",
+  "hosts": [
+    "dizilla.la",
+    "*.dizilla.la",
+    "dizilla.com",
+    "*.dizilla.com",
+    "dizilla*.com",
+    "dizilla.club",
+    "*.dizilla.club",
+    "dizilla.net",
+    "*.dizilla.net",
+    "dizilla.to",
+    "*.dizilla.to",
+    "dizilla.tv",
+    "*.dizilla.tv"
+  ],
+  "title": {
+    "strip": [
+      "\\s*[|–—-]\\s*dizilla[^|]*$",
+      "\\s*\\d{1,2}\\s*\\.\\s*sezon(?!\\s*\\d).*$"
+    ],
+    "episodeUrl": [
+      "-(?<season>\\d{1,2})-sezon-(?<episode>\\d{1,4})-bolum(?:-[a-z0-9]+)?/?$"
+    ],
+    "slugUrl": "^/(?:dizi/)?(?<slug>[^/]+?)(?:-\\d{1,2}-sezon(?:-\\d{1,4}-bolum)?(?:-[a-z0-9]+)?|-c\\d+)?/?$"
+  },
+  "episodes": {
+    "linkUrl": [
+      "-(?<season>\\d{1,2})-sezon-(?<episode>\\d{1,4})-bolum(?:-[a-z0-9]+)?/?$"
+    ]
+  },
+  "player": {
+    "lazySrcAttrs": [
+      "data-src",
+      "data-lazy-src"
+    ],
+    "playSelectors": [
+      "button.pvhit",
+      ".jw-display-icon-container",
+      ".vjs-big-play-button",
+      ".plyr__control--overlaid"
+    ],
+    "frameFetch": true
+  },
+  "block": [
+    { "urlFilter": "disable-devtool", "action": "stub" },
+    { "urlFilter": "devtools-detect", "action": "stub" },
+    { "urlFilter": "devtools-console-detect", "action": "stub" },
+    { "urlFilter": "devtools-detector", "action": "stub" }
+  ]
+}
