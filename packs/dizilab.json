@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "dizilab",
+  "name": "Dizilab",
+  "version": "1.0.0",
+  "lang": "tr",
+  "hosts": [
+    "dizilab.cc",
+    "*.dizilab.cc"
+  ],
+  "title": {
+    "strip": [
+      "\\s*[|–—-]\\s*türkçe dublaj.*$",
+      "\\s*[|–—-]\\s*dizilab.*$"
+    ],
+    "episodeUrl": [
+      "^/.+?(?:-(?<season>\\d{1,2})-sezon)?-(?<episode>\\d{1,4})-bolum"
+    ],
+    "slugUrl": "^/(?:dizi/)?(?<slug>.+?)(?:(?:-\\d{1,2}-sezon)?-\\d{1,4}-bolum[^/]*|-[a-z0-9]{3}-\\d{3,})?/?$"
+  },
+  "episodes": {
+    "linkUrl": [
+      "^/.+?(?:-(?<season>\\d{1,2})-sezon)?-(?<episode>\\d{1,4})-bolum"
+    ]
+  }
+}

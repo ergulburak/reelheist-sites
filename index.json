@@ -2,6 +2,18 @@
   "schema": 1,
   "packs": [
     {
+      "id": "dizilab",
+      "name": "Dizilab",
+      "version": "1.0.0",
+      "lang": "tr",
+      "hosts": [
+        "dizilab.cc",
+        "*.dizilab.cc"
+      ],
+      "file": "packs/dizilab.json",
+      "sha256": "88fa6c03ccb71cbacb81fab33d30f883633c02002b2d8241ab01c7866b05568e"
+    },
+    {
       "id": "dizilla",
       "name": "Dizilla",
       "version": "1.0.0",

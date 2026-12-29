@@ -16,6 +16,7 @@ const hdfilm = JSON.parse(fs.readFileSync(path.join(repoDir, 'packs', 'hdfilmceh
 const tranime = JSON.parse(fs.readFileSync(path.join(repoDir, 'packs', 'tranimeizle.json'), 'utf8'));
 const dizilla = JSON.parse(fs.readFileSync(path.join(repoDir, 'packs', 'dizilla.json'), 'utf8'));
 const liderfilm = JSON.parse(fs.readFileSync(path.join(repoDir, 'packs', 'liderfilm.json'), 'utf8'));
+const dizilab = JSON.parse(fs.readFileSync(path.join(repoDir, 'packs', 'dizilab.json'), 'utf8'));
 
 test('all packs pass schema validation and signature verification', async () => {
   assert.strictEqual(validatePack(dizipal).ok, true);
@@ -23,10 +24,11 @@ test('all packs pass schema validation and signature verification', async () => 
   assert.deepStrictEqual(validatePack(tranime).errors, []);
   assert.deepStrictEqual(validatePack(dizilla).errors, []);
   assert.deepStrictEqual(validatePack(liderfilm).errors, []);
+  assert.deepStrictEqual(validatePack(dizilab).errors, []);
 
   const repo = JSON.parse(fs.readFileSync(path.join(repoDir, 'repo.json'), 'utf8'));
   const index = JSON.parse(fs.readFileSync(path.join(repoDir, 'index.json'), 'utf8'));
-  assert.strictEqual(index.packs.length, 5);
+  assert.strictEqual(index.packs.length, 6);
 
   for (const entry of index.packs) {
     const raw = new Uint8Array(fs.readFileSync(path.join(repoDir, entry.file)));
@@ -329,4 +331,50 @@ test('liderfilm: series and episode pages share one key; collectEpisodes keeps o
     { href: 'https://liderfilmizle.nl/yil/2003', text: '2003' },
   ], liderfilm);
   assert.deepStrictEqual(eps.map(e => `${e.season}x${e.episode}`), ['1x1', '1x13', '2x1']);
+});
+
+// Dizilab (dizilab.cc), seen on 2026-12-29. Server-rendered WordPress pages. Many addresses end
+// with a code ("-hah-317"); the letters of it change from time to time and the site redirects.
+const DL = 'https://dizilab.cc';
+
+test('dizilab hosts', () => {
+  for (const h of ['dizilab.cc', 'www.dizilab.cc']) assert.ok(dizilab.hosts.some(p => matchHost(p, h)), h);
+  for (const h of ['dizilab.cc.evil.example', 'notdizilab.cc']) assert.ok(!dizilab.hosts.some(p => matchHost(p, h)), h);
+});
+
+test('dizilab episode page parsing', () => {
+  const page = (path, title) => parsePage({ url: DL + path, title: `${title} izle - Dizilab`, ogTitle: `${title} izle - Dizilab`, h1: `${title} izle` }, dizilab);
+  assert.deepStrictEqual(page('/emily-in-paris-1-sezon-1-bolum/', 'Emily in Paris 1. Sezon 1. Bölüm'), { kind: 'episode', name: 'Emily in Paris', season: 1, episode: 1, year: null });
+  assert.deepStrictEqual(page('/dexter-resurrection-2-sezon-10-bolum-ptt-86372/', 'Dexter: Resurrection 2. Sezon 10. Bölüm'), { kind: 'episode', name: 'Dexter: Resurrection', season: 2, episode: 10, year: null });
+  assert.deepStrictEqual(page('/24-7-sezon-8-bolum-full1/', '24 7. Sezon 8. Bölüm'), { kind: 'episode', name: '24', season: 7, episode: 8, year: null });
+  const noTitle = parsePage({ url: `${DL}/daha-17-1-sezon-31-bolum-z1p-86740/`, title: '' }, dizilab);
+  assert.deepStrictEqual([noTitle.name, noTitle.season, noTitle.episode], ['Daha 17', 1, 31]);
+  const noSeason = parsePage({ url: `${DL}/esref-ruya-12-bolum-abc-12345/`, title: '' }, dizilab);
+  assert.deepStrictEqual([noSeason.name, noSeason.season, noSeason.episode], ['Esref Ruya', 1, 12]);
+});
+
+test('dizilab series pages are not episodes', () => {
+  const t = 'Dexter: Resurrection izle – Türkçe Dublaj & Altyazılı';
+  const r = parsePage({ url: `${DL}/dizi/dexter-resurrection-hah-317/`, title: t, ogTitle: t, h1: 'Dexter: Resurrection izle' }, dizilab);
+  assert.strictEqual(r.kind, 'movie');
+  assert.strictEqual(r.name, 'Dexter: Resurrection');
+});
+
+test('dizilab: series and episode pages share one key, whatever the code at the end is', () => {
+  const key = p => seriesKey(DL + p, dizilab);
+  for (const p of ['/dizi/dexter-resurrection-hah-317/', '/dexter-resurrection-1-sezon-1-bolum-zwq-9422/', '/dexter-resurrection-2-sezon-10-bolum-c35-86372/', '/dexter-resurrection-2-sezon-10-bolum-ptt-86372/']) {
+    assert.strictEqual(key(p), 'dizilab.cc/dexter-resurrection', p);
+  }
+  assert.strictEqual(key('/dizi/emily-in-paris/'), key('/emily-in-paris-6-sezon-10-bolum/'));
+  assert.strictEqual(key('/the-100-1-sezon-1-bolum-sb9-9942/'), 'dizilab.cc/the-100');
+  assert.strictEqual(key('/24-7-sezon-8-bolum-full1/'), 'dizilab.cc/24');
+  assert.notStrictEqual(key('/dizi/ncis-origins/'), key('/ncis-new-york-1-sezon-5-bolum/'));
+});
+
+test('dizilab: collectEpisodes keeps only this series, in order', () => {
+  const links = ['/dexter-resurrection-1-sezon-10-bolum-rwt-9431/', '/dexter-resurrection-1-sezon-2-bolum-kgj-9423/', '/dexter-resurrection-2-sezon-1-bolum-abc-86000/',
+    '/dexter-1-sezon-1-bolum/', '/emily-in-paris-1-sezon-1-bolum/', '/dizi/dexter-resurrection-hah-317/', '/tur/dram/', '/yil/2025/'].map(p => ({ href: DL + p, text: '' }));
+  for (const page of ['/dizi/dexter-resurrection-hah-317/', '/dexter-resurrection-1-sezon-1-bolum-zwq-9422/']) {
+    assert.deepStrictEqual(collectEpisodes(DL + page, links, dizilab).map(e => `${e.season}x${e.episode}`), ['1x2', '1x10', '2x1'], page);
+  }
 });

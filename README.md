@@ -1,12 +1,13 @@
 # ReelHeist Örnek Site Paket Deposu (`reelheist-sites`)
 
-Bu klasör, ReelHeist eklentisinin **Site Depoları** bölümüne eklenebilen örnek bir imzalı site paket deposudur. İçerisinde beş site paketi yer alır:
+Bu klasör, ReelHeist eklentisinin **Site Depoları** bölümüne eklenebilen örnek bir imzalı site paket deposudur. İçerisinde altı site paketi yer alır:
 
 - [`packs/dizipal.json`](packs/dizipal.json) — Dizipal (`dizipal*.com`) başlık/sezon/bölüm ayrıştırma, oynatıcı tetikleme ve DevTools koruma kuralları
 - [`packs/hdfilmcehennemi.json`](packs/hdfilmcehennemi.json) — HDFilmCehennemi (`hdfilmcehennemi.is`, `.nl`, `.com` vb.) film/dizi ayrıştırma, `data-src` oynatıcı tetikleme ve DevTools koruma kuralları
 - [`packs/tranimeizle.json`](packs/tranimeizle.json) — TR Anime İzle (`tranimeizle.live`, `.io`, `.net` vb.) anime/bölüm ayrıştırma, kaynak listesinden oynatıcı tetikleme ve DevTools koruma kuralları. Site notları için aşağıya bakın.
 - [`packs/dizilla.json`](packs/dizilla.json) — Dizilla (`dizilla.la`, `.com`, `.club` vb.) dizi/sezon/bölüm ayrıştırma, "Bölümü başlat" düğmesiyle oynatıcı tetikleme ve DevTools koruma kuralları. Site notları için aşağıya bakın.
 - [`packs/liderfilm.json`](packs/liderfilm.json) — LiderFilm (`liderfilmizle.vip`, `.nl`, `.com`) dizi/bölüm ve film ayrıştırma, kapak görseliyle oynatıcı tetikleme, iki ön reklamı geçme ve DevTools koruma kuralları. Site notları için aşağıya bakın.
+- [`packs/dizilab.json`](packs/dizilab.json) — Dizilab (`dizilab.cc`) dizi/sezon/bölüm ayrıştırma kuralları. Site notları için aşağıya bakın.
 
 ## Klasör Yapısı
 
@@ -26,7 +27,9 @@ reelheist-sites/
 │   ├── dizilla.json              # Dizilla site paketi
 │   ├── dizilla.json.sig          # Ed25519 imzası (otomatik üretilir)
 │   ├── liderfilm.json            # LiderFilm site paketi
-│   └── liderfilm.json.sig        # Ed25519 imzası (otomatik üretilir)
+│   ├── liderfilm.json.sig        # Ed25519 imzası (otomatik üretilir)
+│   ├── dizilab.json              # Dizilab site paketi
+│   └── dizilab.json.sig          # Ed25519 imzası (otomatik üretilir)
 └── test/
     └── packs.test.mjs            # Paket doğrulama ve ayrıştırma testleri
 ```
@@ -62,6 +65,13 @@ reelheist-sites/
 - **Dizi oynatıcısı:** Kapak görseline (`#videoCover`) basılınca `play.liderfilm.cc/embed-...` çerçevesi, onun içinde de asıl oynatıcı çerçevesi (ör. `x.ag2m5.cfd`) yüklenir. Asıl oynatıcı önce iki ön reklam (MP4) gösterir. Paket reklamın oynat düğmesine (`#custom_preroll_playbtn`) ve 3 saniye sonra çıkan "Reklamı Geç" düğmesine (`#custom_preroll_skip`) basar. İki reklamdan sonra Playerjs HLS (`.m3u8`) akışını yükler. Reklam dosyaları kaynak listesinde kısa video olarak görünür; ReelHeist en uzun akışı seçer.
 - **Film oynatıcısı:** Kapak görseline basılınca `play.liderfilm.cc/vod/...` çerçevesi (JW Player) yüklenir ve reklamsız HLS akışı verir. Sunucu, ana çalma listesinin her okunuşunda alt listelere yeni adres yazar. Alt listeleri kaynak listesinden gizleyen düzeltme 0.4.3 sonrasındaki eklenti sürümlerindedir.
 - **Eklenti sürümü:** Sezon indirme (çözücü penceresi) için 0.4.3 sonrasındaki bir eklenti sürümü gerekir. Eski sürümler bölüm listesindeki oynat simgelerine basar ve sayfa başka bir bölüme gider.
+
+### Dizilab (`dizilab`)
+
+- **Adres yapısı:** Bölüm sayfası `/<ad>-<sezon>-sezon-<bölüm>-bolum/` (ör. `/emily-in-paris-1-sezon-1-bolum/`), dizi sayfası `/dizi/<ad>/`. Adreslerin bir kısmı bir kodla biter: `/dizi/dexter-resurrection-hah-317/`, `/dexter-resurrection-1-sezon-1-bolum-zwq-9422/`. Site bu kodun harflerini zaman zaman değiştirir ve eski adresi yenisine yönlendirir. Paket kodu dizi adından çıkarır; bu yüzden kuyruktaki eski adresler de çalışır.
+- **Sezon indirme ve takip:** Dizi sayfası da bölüm sayfası da bütün sezonların bölüm bağlantılarını içerir. Sitedeki 1.566 dizinin 45'inde (yaklaşık %3) dizi sayfasının adı bölüm adresleriyle eşleşmez (site haritası, 2026-12-29). Bu dizilerde **bölüm sayfasını** kullanın.
+- **Oynatıcı:** Oynatıcı sayfayla birlikte yüklenir ve tıklama istemez. `ksdpictures.site` oynatıcısı 720p HLS akışı ile Türkçe ve İngilizce altyazı verir. `yabancidizim.com/psource` oynatıcısı `video.twimg.com` akışını kullanır; bu sunucu yabancı `Referer` başlığını reddeder. Bu oynatıcı ReelHeist 0.4.5 veya sonrasını ister.
+- **Çalışmayan bölümler:** Eski bölümlerin bir kısmı `yabancidizim.com/vplayer` oynatıcısını kullanır ("KC Player", ör. Arrow, Modern Family). Bu sunucu oynatıcıyı `403` ile reddeder ("İzin verilmiyor."); eklentisiz test tarayıcısında da video açılmadı (2026-12-29). ReelHeist 0.4.5 bu bölümleri birkaç saniye içinde "Site bu bölümün oynatıcısını reddetti" hatasıyla geçer.
 
 ## Paketleri Güncelleme ve İmzalama
 
