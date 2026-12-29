@@ -41,9 +41,11 @@
     {
       "id": "hdfilmcehennemi",
       "name": "HDFilmCehennemi",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "lang": "tr",
       "hosts": [
+        "hdfilmcehennemi.is",
+        "*.hdfilmcehennemi.is",
         "hdfilmcehennemi.nl",
         "*.hdfilmcehennemi.nl",
         "hdfilmcehennemi.com",
@@ -58,7 +60,7 @@
         "*.hdfilmcehennemi.net"
       ],
       "file": "packs/hdfilmcehennemi.json",
-      "sha256": "0129170fe4e5ad553e8de7f58e40e19222f4c38668a47053b60b8db9afa0708b"
+      "sha256": "4e9011bbb8fe1746397cdda99b876aa60c9687ecda60d0c6d0e06e3630e93cc4"
     },
     {
       "id": "liderfilm",

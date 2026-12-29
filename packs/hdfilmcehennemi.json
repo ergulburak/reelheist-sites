@@ -2,9 +2,11 @@
   "schema": 1,
   "id": "hdfilmcehennemi",
   "name": "HDFilmCehennemi",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "lang": "tr",
   "hosts": [
+    "hdfilmcehennemi.is",
+    "*.hdfilmcehennemi.is",
     "hdfilmcehennemi.nl",
     "*.hdfilmcehennemi.nl",
     "hdfilmcehennemi.com",

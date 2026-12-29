@@ -3,7 +3,7 @@
 Bu klasör, ReelHeist eklentisinin **Site Depoları** bölümüne eklenebilen örnek bir imzalı site paket deposudur. İçerisinde beş site paketi yer alır:
 
 - [`packs/dizipal.json`](packs/dizipal.json) — Dizipal (`dizipal*.com`) başlık/sezon/bölüm ayrıştırma, oynatıcı tetikleme ve DevTools koruma kuralları
-- [`packs/hdfilmcehennemi.json`](packs/hdfilmcehennemi.json) — HDFilmCehennemi (`hdfilmcehennemi.nl`, `.com`, `.mobi` vb.) film/dizi ayrıştırma, `data-src` oynatıcı tetikleme ve DevTools koruma kuralları
+- [`packs/hdfilmcehennemi.json`](packs/hdfilmcehennemi.json) — HDFilmCehennemi (`hdfilmcehennemi.is`, `.nl`, `.com` vb.) film/dizi ayrıştırma, `data-src` oynatıcı tetikleme ve DevTools koruma kuralları
 - [`packs/tranimeizle.json`](packs/tranimeizle.json) — TR Anime İzle (`tranimeizle.live`, `.io`, `.net` vb.) anime/bölüm ayrıştırma, kaynak listesinden oynatıcı tetikleme ve DevTools koruma kuralları. Site notları için aşağıya bakın.
 - [`packs/dizilla.json`](packs/dizilla.json) — Dizilla (`dizilla.la`, `.com`, `.club` vb.) dizi/sezon/bölüm ayrıştırma, "Bölümü başlat" düğmesiyle oynatıcı tetikleme ve DevTools koruma kuralları. Site notları için aşağıya bakın.
 - [`packs/liderfilm.json`](packs/liderfilm.json) — LiderFilm (`liderfilmizle.vip`, `.nl`, `.com`) dizi/bölüm ve film ayrıştırma, kapak görseliyle oynatıcı tetikleme, iki ön reklamı geçme ve DevTools koruma kuralları. Site notları için aşağıya bakın.
@@ -32,6 +32,11 @@ reelheist-sites/
 ```
 
 ## Site Notları
+
+### HDFilmCehennemi (`hdfilmcehennemi`)
+
+- **Adres:** Site Aralık 2026'da `www.hdfilmcehennemi.is` adresine taşındı; paketin 1.0.1 sürümü bu adresi tanır. `.com`, `.ws` ve `.la` adresleri yeni adrese yönlenir.
+- **Bot kontrolü:** Site, Cloudflare denetimi kullanır. ReelHeist bu denetimi **geçmez**; sayfa denetim gösterirse tarayıcıda kendiniz bir kez geçin.
 
 ### TR Anime İzle (`tranimeizle`)
 

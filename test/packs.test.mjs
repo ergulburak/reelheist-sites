@@ -78,6 +78,14 @@ test('dizipal seriesKey and collectEpisodes', () => {
   assert.deepStrictEqual(eps.map(e => `${e.season}x${e.episode}`), ['1x1', '2x7']);
 });
 
+// The site moved to hdfilmcehennemi.is (seen on 2026-12-29); .com, .ws and .la redirect to it.
+test('hdfilmcehennemi hosts cover the new and the old addresses', () => {
+  for (const h of ['www.hdfilmcehennemi.is', 'hdfilmcehennemi.is', 'www.hdfilmcehennemi.nl', 'hdfilmcehennemi.com']) {
+    assert.ok(hdfilm.hosts.some(p => matchHost(p, h)), h);
+  }
+  assert.ok(!hdfilm.hosts.some(p => matchHost(p, 'hdfilmcehennemi.is.evil.example')));
+});
+
 test('hdfilmcehennemi movie page parsing', () => {
   assert.ok(hdfilm.hosts.some(h => matchHost(h, 'www.hdfilmcehennemi.nl')));
   assert.ok(hdfilm.hosts.some(h => matchHost(h, 'hdfilmcehennemi.nl')));
@@ -87,6 +95,19 @@ test('hdfilmcehennemi movie page parsing', () => {
     title: 'Clean Hands izle | Hdfilmcehennemi | Film izle | HD Film izle',
   }, hdfilm);
   assert.deepStrictEqual(r, { kind: 'movie', name: 'Clean Hands', season: null, episode: null, year: 2026 });
+});
+
+// Addresses and titles of the new site, from search results on 2026-12-29.
+test('hdfilmcehennemi episode pages of the new address', () => {
+  const at = p => `https://www.hdfilmcehennemi.is/dizi/${p}/`;
+  const r = parsePage({ url: at('see-izle-60/sezon-2/bolum-4-hd1'), title: 'See 2. Sezon 4. Bölüm izle' }, hdfilm);
+  assert.deepStrictEqual(r, { kind: 'episode', name: 'See', season: 2, episode: 4, year: null });
+  const eps = collectEpisodes(at('see-izle-60'), [
+    { href: at('see-izle-60/sezon-2/bolum-4-hd1'), text: '4. Bölüm' },
+    { href: at('see-izle-60/sezon-1/bolum-8-hd1'), text: '8. Bölüm' },
+    { href: at('wednesday-43/sezon-1/bolum-5'), text: 'other series' },
+  ], hdfilm);
+  assert.deepStrictEqual(eps.map(e => `${e.season}x${e.episode}`), ['1x8', '2x4']);
 });
 
 // ---------- tranimeizle ----------
